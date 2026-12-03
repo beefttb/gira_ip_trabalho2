@@ -1,5 +1,3 @@
-import jdk.swing.interop.SwingInterOpUtils;
-
 import java.util.Scanner;
 
 //Biblioteca semi-temporária. Incerto se será necessário, mas existe no enunciado.
@@ -19,6 +17,40 @@ public class Main {
     public static final String TOP_CMD = "top";
     public static final String INVALID = "Invalid command.";
 
+    public static final String EXIT_MSG = "Application exited.";
+
+
+    public static void setInstallCmd(Scanner in){
+
+    }
+
+    public static void setAddCmd(Scanner in){
+
+    }
+
+    public static void setRegisterCmd(Scanner in){
+
+    }
+
+    public static void setPickupCmd(Scanner in){
+
+    }
+
+    public static void setReturnCmd(Scanner in){
+
+    }
+
+    public static void setStationCmd(Scanner in){
+
+    }
+
+    public static void setPayCmd(Scanner in){
+
+    }
+
+    public static void setTopCmd(Scanner in){
+
+    }
 
     //No caso de comando inválido:
     public static void invalidInput(){
@@ -33,26 +65,27 @@ public class Main {
     public static void executeOperation (Scanner in){
         String command;
         do{
-            command = in.nextLine();
+            command = in.next();
             switch (command){
-                case INSTALL_CMD -> ;
-                case ADD_CMD -> ;
-                case REGISTER_CMD -> ;
-                case PICKUP_CMD -> ;
-                case RETURN_CMD -> ;
-                case STATION_CMD -> ;
-                case PAY_CMD -> ;
-                case TOP_CMD -> ;
+                case INSTALL_CMD -> setInstallCmd(in);
+                case ADD_CMD -> setAddCmd(in);
+                case REGISTER_CMD -> setRegisterCmd(in);
+                case PICKUP_CMD -> setPickupCmd(in);
+                case RETURN_CMD -> setReturnCmd(in);
+                case STATION_CMD -> setStationCmd(in);
+                case PAY_CMD -> setPayCmd(in);
+                case TOP_CMD -> setTopCmd(in);
                 default -> invalidInput();
             }
 
 
-        }while (command.equals(EXIT_CMD));
+        }while (!command.equals(EXIT_CMD));
+        System.out.println(EXIT_MSG);
     }
 
     public static void main (String[] args){
         Scanner in = new Scanner(System.in);
-
+        executeOperation(in);
 
     }
 }

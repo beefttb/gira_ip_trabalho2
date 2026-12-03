@@ -9,7 +9,7 @@ public class Station {
         this.stationName = name;
         this.stationCapacity = capacity;
         occupiedNum = 0;
-        bikeArray = new Bike
+        bikeArray = new Bike [] ;
     }
 
 
