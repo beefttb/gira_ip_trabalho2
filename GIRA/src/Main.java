@@ -1,3 +1,4 @@
+import java.sql.SQLOutput;
 import java.util.Scanner;
 
 //Biblioteca semi-temporária. Incerto se será necessário, mas existe no enunciado.
@@ -20,8 +21,20 @@ public class Main {
     public static final String EXIT_MSG = "Application exited.";
 
 
-    public static void setInstallCmd(Scanner in){
+    public static void setInstallCmd(Scanner in, Gira gira){
+        String name = in.next();
+        int capacity = in.nextInt();
 
+        if (gira.findStationIndex(name) != -1){
+            System.out.println("Station "+name+" already exists.");
+        }
+        else if (capacity <= 0){
+            System.out.println("Station "+name+" cannot be created with "+capacity+" docking stations.");
+        }
+        else {
+            gira.addStation(new Station(name, capacity));
+            System.out.println("Station " + name + " is available with " + capacity + " docking stations.");
+        }
     }
 
     public static void setAddCmd(Scanner in){
@@ -62,12 +75,12 @@ public class Main {
         Este método executará até o comando "Exit" ser dado.
         Encontra-se incompleto, devido à falta de classes.
      */
-    public static void executeOperation (Scanner in){
+    public static void executeOperation (Scanner in, Gira gira){
         String command;
         do{
             command = in.next();
             switch (command){
-                case INSTALL_CMD -> setInstallCmd(in);
+                case INSTALL_CMD -> setInstallCmd(in, gira);
                 case ADD_CMD -> setAddCmd(in);
                 case REGISTER_CMD -> setRegisterCmd(in);
                 case PICKUP_CMD -> setPickupCmd(in);
@@ -75,17 +88,18 @@ public class Main {
                 case STATION_CMD -> setStationCmd(in);
                 case PAY_CMD -> setPayCmd(in);
                 case TOP_CMD -> setTopCmd(in);
+                case EXIT_CMD -> {}
                 default -> invalidInput();
             }
-
-
+            in.nextLine();
         }while (!command.equals(EXIT_CMD));
         System.out.println(EXIT_MSG);
     }
 
     public static void main (String[] args){
         Scanner in = new Scanner(System.in);
-        executeOperation(in);
+        Gira gira = new Gira();
+        executeOperation(in, gira);
 
     }
 }
