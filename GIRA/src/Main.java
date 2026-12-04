@@ -1,27 +1,41 @@
-import java.sql.SQLOutput;
 import java.util.Scanner;
-
-//Biblioteca semi-temporária. Incerto se será necessário, mas existe no enunciado.
 import java.lang.Math;
 
 public class Main {
 
     //Strings correspondentes aos comandos reconhecidos pelo Scanner
-    public static final String EXIT_CMD = "exit";
-    public static final String INSTALL_CMD = "install";
-    public static final String ADD_CMD = "add";
-    public static final String REGISTER_CMD = "register";
-    public static final String PICKUP_CMD = "pickup";
-    public static final String RETURN_CMD = "return";
-    public static final String STATION_CMD = "station";
-    public static final String PAY_CMD = "pay";
-    public static final String TOP_CMD = "top";
-    public static final String INVALID = "Invalid command.";
+    private static final String EXIT_CMD = "exit";
+    private static final String INSTALL_CMD = "install";
+    private static final String ADD_CMD = "add";
+    private static final String REGISTER_CMD = "register";
+    private static final String PICKUP_CMD = "pickup";
+    private static final String RETURN_CMD = "return";
+    private static final String STATION_CMD = "station";
+    private static final String PAY_CMD = "pay";
+    private static final String TOP_CMD = "top";
+    private static final String INVALID = "Invalid command.";
 
-    public static final String EXIT_MSG = "Application exited.";
+    private static final String EXIT_MSG = "Application exited.";
 
+    private static final int MIN_BALANCE = 100;
+    private static final int TRIP_BLOCK_MINUTES = 45;
+    private static final int TRIP_BLOCK_COST = 100;
 
-    public static void setInstallCmd(Scanner in, Gira gira){
+    private static String convert2Euros(int cents){
+        String sign = "";
+        if(cents < 0){
+            sign = "-";
+        }
+
+        int euros = Math.abs(cents / 100);
+        int remainder = Math.abs(cents % 100);
+        if (remainder < 10){
+            return sign + euros + ".0" + remainder;
+        }
+        return sign + euros + "." + remainder;
+    }
+
+    private static void setInstallCmd(Scanner in, Gira gira){
         String name = in.next();
         int capacity = in.nextInt();
 
@@ -37,57 +51,201 @@ public class Main {
         }
     }
 
-    public static void setAddCmd(Scanner in){
+    private static void setAddCmd(Scanner in, Gira gira){
+        String id = in.next();
+        String name = in.next();
+        int index = gira.findStationIndex(name);
 
+        if (gira.findBikeIndex(id) != -1){
+            System.out.println("Bike " + id + " already exists.");
+        }
+        else if (index == -1){
+            System.out.println("Station " + name + " not found.");
+        }
+        else {
+            Station station = gira.getStation(index);
+            if (station.getOccupiedNum() == station.getStationCapacity()){
+                System.out.println("Station " + name + " does not have available docks.");
+            }
+            else {
+                gira.addBike(new Bike(id), station);
+                System.out.println("Station " + name + " now has bike " + id + " in one of its docking stations.");
+            }
+
+        }
     }
 
-    public static void setRegisterCmd(Scanner in){
+    private static void setRegisterCmd(Scanner in, Gira gira){
+        String name = in.next();
+        int balance = in.nextInt();
 
+        if (gira.findUserIndex(name) != -1){
+            System.out.println("User " + name + " already registered.");
+        }
+        else {
+            if (balance < 0){
+                balance = 0;
+            }
+            gira.addUser(new User(name, balance));
+            System.out.println("User "+name+" successfully registered with balance "+convert2Euros(balance)+" euros.");
+        }
     }
 
-    public static void setPickupCmd(Scanner in){
+    private static void setPickupCmd(Scanner in, Gira gira){
+        String userName = in.next();
+        String stationName = in.next();
+        int timestamp = in.nextInt();
+        int userIndex = gira.findUserIndex(userName);
+        int stationIndex = gira.findStationIndex(stationName);
 
+        if (userIndex == -1){
+            System.out.println("User " + userName + " not registered.");
+        }
+        else if (stationIndex == -1){
+            System.out.println("Station " + stationName + " not found.");
+        }
+        else {
+            pickupAt(gira.getUser(userIndex), gira.getStation(stationIndex), timestamp);
+        }
     }
 
-    public static void setReturnCmd(Scanner in){
-
+    private static void pickupAt(User user, Station station, int timestamp){
+        if (user.isRiding()){
+            System.out.println("User " + user.getUserName() + " already riding.");
+        }
+        else if (user.getBalance() < MIN_BALANCE){
+            System.out.println("Insufficient balance.");
+        }
+        else {
+            Bike bike = station.takeAvailableBike(timestamp);
+            if (bike == null){
+                System.out.println("No bike available.");
+            }
+            else {
+                user.startRide(bike, timestamp);
+                System.out.println("Bike " + bike.getBikeId() + " unlocked.");
+            }
+        }
     }
 
-    public static void setStationCmd(Scanner in){
+    private static void setReturnCmd(Scanner in, Gira gira){
+        String userName = in.next();
+        String stationName = in.next();
+        int timestamp = in.nextInt();
+        int userIndex = gira.findUserIndex(userName);
+        int stationIndex = gira.findStationIndex(stationName);
 
+        if (userIndex == -1){
+            System.out.println("User " + userName + " not registered.");
+        }
+        else if (stationIndex == -1){
+            System.out.println("Station " + stationName + " not found.");
+        }
+        else {
+            returnAt(gira.getUser(userIndex), gira.getStation(stationIndex), timestamp);
+        }
     }
 
-    public static void setPayCmd(Scanner in){
+    private static void returnAt(User user, Station station, int timestamp){
+        if (!user.isRiding()){
+            System.out.println("User " + user.getUserName() + " is not riding.");
+        }
+        else if (station.getOccupiedNum() == station.getStationCapacity()){
+            System.out.println("Station " + station.getStationName() + " is full.");
+        }
+        else {
+            int duration = timestamp - user.getRideStartedAt();
+            int blocks = 1 + (duration -1) / TRIP_BLOCK_MINUTES;
+            int cost = blocks * TRIP_BLOCK_COST;
 
+            Bike bike = user.getRidingBike();
+            bike.finishRide(duration, timestamp);
+            station.addBike(bike);
+            user.finishRide(duration, cost);
+            System.out.println("Bike returned. Cost: " + convert2Euros(cost) + " euros.");
+        }
     }
 
-    public static void setTopCmd(Scanner in){
+    private static void setStationCmd(Scanner in, Gira gira){
+        String name = in.next();
+        int timestamp = in.nextInt();
+        int index = gira.findStationIndex(name);
 
+        if (index == -1){
+            System.out.println("Station " + name + " not found.");
+        }
+        else {
+            Station station = gira.getStation(index);
+            int occupied = station.getOccupiedNum();
+            if (occupied == 0){
+                System.out.println("Station " + name + " has no bikes.");
+            }
+            else {
+                System.out.println(name + ": " + occupied + "/" + station.getStationCapacity() + " docks occupied.");
+                station.sortBikes(timestamp);
+                for (int i = 0; i < occupied; i++){
+                    Bike bike = station.getBike(i);
+                    System.out.println(bike.getBikeId() + ", " + bike.getBatteryAt(timestamp) + "%.");
+                }
+            }
+        }
+    }
+
+    private static void setPayCmd(Scanner in, Gira gira){
+        String name = in.next();
+        int amount = in.nextInt();
+        int index = gira.findUserIndex(name);
+
+        if (index == -1){
+            System.out.println("User " + name + " not registered.");
+        }
+        else if (amount <= 0){
+            System.out.println("Invalid amount " + convert2Euros(amount) + " euros.");
+        }
+        else {
+            User user = gira.getUser(index);
+            user.addBalance(amount);
+            System.out.println(name + " has a balance of " + convert2Euros(user.getBalance()) + " euros.");
+        }
+    }
+
+    private static void setTopCmd(Scanner in, Gira gira){
+        User[] top = gira.getTopUsers();
+        if (top.length == 0){
+            System.out.println("No trips registered.");
+        }
+        else {
+            for (int i = 0; i < top.length; i++){
+                User user = top[i];
+                System.out.println(user.getUserName()+", "+user.getTripCount()+", "+user.getTotalMinutes()+" minutes.");
+            }
+        }
     }
 
     //No caso de comando inválido:
-    public static void invalidInput(){
+    private static void invalidInput(){
         System.out.println(INVALID);
     }
+
+
 
     /*  Método que executará, em loop, toda o encaminhamento para a operação,
         a partir do comando escolhido pelo utilizador.
         Este método executará até o comando "Exit" ser dado.
-        Encontra-se incompleto, devido à falta de classes.
      */
-    public static void executeOperation (Scanner in, Gira gira){
+    private static void executeOperation (Scanner in, Gira gira){
         String command;
         do{
             command = in.next();
             switch (command){
                 case INSTALL_CMD -> setInstallCmd(in, gira);
-                case ADD_CMD -> setAddCmd(in);
-                case REGISTER_CMD -> setRegisterCmd(in);
-                case PICKUP_CMD -> setPickupCmd(in);
-                case RETURN_CMD -> setReturnCmd(in);
-                case STATION_CMD -> setStationCmd(in);
-                case PAY_CMD -> setPayCmd(in);
-                case TOP_CMD -> setTopCmd(in);
+                case ADD_CMD -> setAddCmd(in, gira);
+                case REGISTER_CMD -> setRegisterCmd(in, gira);
+                case PICKUP_CMD -> setPickupCmd(in, gira);
+                case RETURN_CMD -> setReturnCmd(in, gira);
+                case STATION_CMD -> setStationCmd(in, gira);
+                case PAY_CMD -> setPayCmd(in, gira);
+                case TOP_CMD -> setTopCmd(in, gira);
                 case EXIT_CMD -> {}
                 default -> invalidInput();
             }
