@@ -47,8 +47,18 @@ public class Gira {
         stationCount ++;
     }
 
-    //
-    public void addBike(String bike, int stationIdx) {
+    //Verifica se 
+    public boolean bikeAlreadyExists(String bikeName){
+        for (int i = 0; i < bikeCount; i++) {
+            if (bikes[i].getId().equals(bikeId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //Adiciona 
+    public void addBike(String bikeName, int stationIdx) {
         
     }
 
