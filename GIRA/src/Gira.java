@@ -48,7 +48,7 @@ public class Gira {
     }
 
     //Verifica se 
-    public boolean bikeAlreadyExists(String bikeName){
+    public boolean bikeAlreadyExists(String bikeId){
         for (int i = 0; i < bikeCount; i++) {
             if (bikes[i].getId().equals(bikeId)) {
                 return true;
@@ -57,9 +57,30 @@ public class Gira {
         return false;
     }
 
-    //Adiciona 
-    public void addBike(String bikeName, int stationIdx) {
+    //Adiciona uma nova bicicleta ao sistema
+    public void addBike(String bikeId, int stationIdx) {
+        if (bikeCount == bikes.length) {
+            Bike[] bigger = new Bike[bikes.length * GROWTH_FACTOR];
+            for (int i = 0; i < bikeCount; i++) {
+                bigger[i] = bikes[i];
+            }
+            bikes = bigger;
+        }
+        Bike newBike = new Bike(bikeId);
+        bikes[bikeCount] = newBike;
+        bikeCount++;
+        stations[stationIdx].dockBike(newBike);
         
+    }
+
+    //Procura o índice de um utilizador pelo nome
+    public int findUserIndex(String name) {
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].getName().equals(name)) {
+                return i;
+                }
+            }
+        return -1;
     }
 
     
