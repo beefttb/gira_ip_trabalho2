@@ -16,9 +16,9 @@ public class Gira {
     public Gira() {
         stations = new Station[INITIAL_STATIONS];
         stationCount = 0;
-        stations = new Station[INITIAL_BIKES];
+        bikes = new Station[INITIAL_BIKES];
         bikeCount = 0;
-        stations = new Station[INITIAL_USERS];
+        users = new Station[INITIAL_USERS];
         userCount = 0;
 
     }
@@ -46,4 +46,6 @@ public class Gira {
         stations[stationCount] = station;
         stationCount ++;
     }
+
+    
 }
