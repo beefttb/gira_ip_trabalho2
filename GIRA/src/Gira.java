@@ -15,7 +15,7 @@ public class Gira {
     private int bikeCount;
 
 
-    //O sistema é criado inicialmente sem estações
+    //O sistema é criado inicialmente sem estações, utilizadores ou bicicletas
     public Gira() {
         stations = new Station[INITIAL_STATIONS];
         users = new User[INITIAL_USERS];
@@ -25,6 +25,7 @@ public class Gira {
         bikeCount = 0;
     }
 
+    //Retorna os utilizadores com mais viagens concluídas, por ordem
     public User[] getTopUsers(){
         int maxTrips = 0;
         int topCount = 0;
@@ -52,15 +53,17 @@ public class Gira {
         return top;
     }
 
+    //Retorna o utilizador no índice dado (Pre: 0 <= index && index < userCount)
     public User getUser(int index){
         return users[index];
     }
 
+    //Retorna a estação no índice dado (Pre: 0 <= index < count)
     public Station getStation(int index){
         return stations[index];
     }
 
-    //Procura estações pelo nome (Pre: name !=null)
+    //Procura estações pelo nome (Pre: name != null)
     public int findStationIndex(String name){
         for (int i = 0; i < count; i++){
             if(stations[i].getStationName().equals(name)){
@@ -70,7 +73,7 @@ public class Gira {
         return -1;
     }
 
-    //Procura users pelo nome (Pre: name != null)
+    //Procura utilizadores pelo nome (Pre: name != null)
     public int findUserIndex(String name){
         for(int i = 0; i < userCount; i++){
             if (users[i].getUserName().equals(name)) {
@@ -80,6 +83,8 @@ public class Gira {
         return -1;
     }
 
+
+    //Procura bicicletas pelo identificador (Pre: id != null)
     public int findBikeIndex(String id){
         for (int i = 0; i < bikeCount; i++){
             if (bikes[i].getBikeId().equals(id)){
@@ -89,6 +94,8 @@ public class Gira {
         return -1;
     }
 
+
+    //Compara pelo total de minutos e, em caso de empate, pelo nome
     private boolean comesBefore(User first, User second){
             if (first.getTotalMinutes() == second.getTotalMinutes()){
                 return first.getUserName().compareTo(second.getUserName()) < 0;
@@ -96,6 +103,9 @@ public class Gira {
             return first.getTotalMinutes() > second.getTotalMinutes();
     }
 
+
+    /*Adiciona uma estação ao sistema, aumentando o array se este estiver cheio
+    (Pre: station != null e estação ainda não existente) */
     public void addStation(Station station){
         if(count == stations.length){
             Station[] bigger = new Station[stations.length * GROWTH_FACTOR];
@@ -108,6 +118,9 @@ public class Gira {
         count ++;
     }
 
+
+    /*Adiciona um utilizador ao sistema, aumentando o array se este estiver cheio
+    (Pre: user != null e utilizador ainda não existente) */
     public void addUser(User user){
         if (userCount == users.length){
             User[] bigger = new User[users.length * GROWTH_FACTOR];
@@ -120,6 +133,9 @@ public class Gira {
         userCount++;
     }
 
+
+    /*Adiciona uma bicicleta ao sistema e coloca-a numa doca da estação
+    (Pre: bike != null, identificador único e estação do sistema com uma doca livre) */
     public void addBike(Bike bike, Station station){
         if (bikeCount == bikes.length){
             Bike[] bigger = new Bike[bikes.length * GROWTH_FACTOR];
@@ -133,6 +149,8 @@ public class Gira {
         station.addBike(bike);
     }
 
+
+    //Ordena o top por minutos de viagem, por ordem decrescente. Em caso de empate, ordena por ordem alfabética
     private void sortTopUsers(User[] top){
         for (int i = 0; i < top.length - 1; i++){
             int best = i;

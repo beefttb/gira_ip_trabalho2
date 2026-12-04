@@ -21,6 +21,7 @@ public class Main {
     private static final int TRIP_BLOCK_MINUTES = 45;
     private static final int TRIP_BLOCK_COST = 100;
 
+    //Conversão de cêntimos para Euros
     private static String convert2Euros(int cents){
         String sign = "";
         if(cents < 0){
@@ -35,6 +36,8 @@ public class Main {
         return sign + euros + "." + remainder;
     }
 
+
+    //Instala uma nova estação, caso o nome e a capacidade estejam dentro das normas pretendidas
     private static void setInstallCmd(Scanner in, Gira gira){
         String name = in.next();
         int capacity = in.nextInt();
@@ -51,6 +54,8 @@ public class Main {
         }
     }
 
+
+    //Adiciona uma bicicleta a uma estação, tendo esta docas livres
     private static void setAddCmd(Scanner in, Gira gira){
         String id = in.next();
         String name = in.next();
@@ -75,6 +80,8 @@ public class Main {
         }
     }
 
+
+    //Regista um novo utilizador
     private static void setRegisterCmd(Scanner in, Gira gira){
         String name = in.next();
         int balance = in.nextInt();
@@ -91,6 +98,9 @@ public class Main {
         }
     }
 
+
+    /* Lê o levantamento, verifica a existência do utilizador e a estação,
+    e chama o método pickupAt para concluir a operação */
     private static void setPickupCmd(Scanner in, Gira gira){
         String userName = in.next();
         String stationName = in.next();
@@ -109,6 +119,8 @@ public class Main {
         }
     }
 
+
+    //Após setPickupCmd, verifica se o utilizador pode levantar uma bicicleta e inicia a viagem
     private static void pickupAt(User user, Station station, int timestamp){
         if (user.isRiding()){
             System.out.println("User " + user.getUserName() + " already riding.");
@@ -128,6 +140,9 @@ public class Main {
         }
     }
 
+
+    /* Lê a devolução, verifica a existência do utilizador e da estação,
+    e chama o método returnAt para concluir a operação */
     private static void setReturnCmd(Scanner in, Gira gira){
         String userName = in.next();
         String stationName = in.next();
@@ -146,6 +161,8 @@ public class Main {
         }
     }
 
+
+    //Após setReturnCmd, verifica se a devolução é possível, estaciona a bicicleta e cobra a viagem
     private static void returnAt(User user, Station station, int timestamp){
         if (!user.isRiding()){
             System.out.println("User " + user.getUserName() + " is not riding.");
@@ -166,6 +183,8 @@ public class Main {
         }
     }
 
+
+    //Revela a ocupação de uma estação e a bateria de cada bicicleta desta no instante dado
     private static void setStationCmd(Scanner in, Gira gira){
         String name = in.next();
         int timestamp = in.nextInt();
@@ -191,6 +210,8 @@ public class Main {
         }
     }
 
+
+    //Carrega o saldo de um utilizador
     private static void setPayCmd(Scanner in, Gira gira){
         String name = in.next();
         int amount = in.nextInt();
@@ -209,6 +230,8 @@ public class Main {
         }
     }
 
+
+    //Revela os utilizadores com mais viagens concluídas
     private static void setTopCmd(Scanner in, Gira gira){
         User[] top = gira.getTopUsers();
         if (top.length == 0){
@@ -229,10 +252,9 @@ public class Main {
 
 
 
-    /*  Método que executará, em loop, toda o encaminhamento para a operação,
-        a partir do comando escolhido pelo utilizador.
-        Este método executará até o comando "Exit" ser dado.
-     */
+    /* Método que executará, em loop, todo o encaminhamento para a operação,
+    a partir do comando escolhido pelo utilizador.
+    Este método executará até o comando "Exit" ser dado. */
     private static void executeOperation (Scanner in, Gira gira){
         String command;
         do{

@@ -7,6 +7,7 @@ public class Station {
     private int occupiedNum;
     private Bike [] bikeArray;
 
+    //Cria a estação (Pre: name != null e capacity > 0)
     public Station (String name, int capacity){
         this.stationName = name;
         this.stationCapacity = capacity;
@@ -14,10 +15,14 @@ public class Station {
         bikeArray = new  Bike [capacity] ;
     }
 
+
+    //Retorna a bicicleta no índice dado (Pre: 0 <= index && index < occupiedNum)
     public Bike getBike(int index){
         return bikeArray[index];
     }
 
+
+    //Retira a bicicleta com mais bateria, tendo esta pelo menos 20%
     public Bike takeAvailableBike(int timestamp){
         int best = -1;
         for (int i = 0; i < occupiedNum; i++){
@@ -35,18 +40,23 @@ public class Station {
         return bike;
     }
 
+    //Retorna o nome da estação
     public String getStationName(){
         return stationName;
     }
 
+    //Retorna o número total de docas
     public int getStationCapacity(){
         return stationCapacity;
     }
 
+    //Retorna o número de docas ocupadas
     public int getOccupiedNum(){
         return occupiedNum;
     }
 
+
+    //Compara pela bateria no instante dado e, em caso de empate, pelo identificador
     private boolean comesBefore(Bike first, Bike second, int timestamp){
         int firstBattery = first.getBatteryAt(timestamp);
         int secondBattery = second.getBatteryAt(timestamp);
@@ -56,11 +66,14 @@ public class Station {
         return firstBattery > secondBattery;
     }
 
+
+    //Coloca a bicicleta numa doca livre (Pre: bike != null e occupiedNum < stationCapacity)
     public void addBike(Bike bike){
         bikeArray[occupiedNum] = bike;
         occupiedNum++;
     }
 
+    //Ordena as bicicletas pela bateria, por ordem decrescente. Em caso de empate, ordena pelo identificador
     public void sortBikes(int timestamp){
         for (int i = 0; i < occupiedNum - 1; i++){
             int best = i;
