@@ -20,7 +20,7 @@ public class Main {
 
     public static final String EXIT_MSG = "Application exited.";
 
-
+    //Processa o comando para adicionar uma bicileta a uma estação
     public static void setInstallCmd(Scanner in, Gira gira){
         String name = in.next();
         int capacity = in.nextInt();
