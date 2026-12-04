@@ -4,18 +4,22 @@ public class Gira {
 
     private Station [] stations;
     private int count;
+    private Station [] stations;
+    private int count;
+    private Station [] stations;
+    private int count;
 
 
     //O sistema é criado inicialmente sem estações
     public Gira() {
         stations = new Station[INITIAL_STATIONS];
-        count = 0;
+        stationCount = 0;
 
     }
 
     //Procura estações pelo nome
     public int findStationIndex(String name){
-        for (int i = 0; i < count; i++){
+        for (int i = 0; i < stationCount; i++){
             if(stations[i].getStationName().equals(name)){
                 return i;
             }
@@ -24,14 +28,14 @@ public class Gira {
     }
 
     public void addStation(Station station){
-        if(count == stations.length){
+        if(stationCount == stations.length){
             Station[] bigger = new Station[stations.length * GROWTH_FACTOR];
-            for (int i = 0; i < count; i++){
+            for (int i = 0; i < stationCount; i++){
                 bigger[i] = stations[i];
             }
             stations = bigger;
         }
-        stations[count] = station;
-        count ++;
+        stations[stationCount] = station;
+        stationCount ++;
     }
 }
