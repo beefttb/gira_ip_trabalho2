@@ -1,19 +1,25 @@
 public class Gira {
     private static final int INITIAL_STATIONS = 4;
+    private static final int INITIAL_USERS = ;
+    private static final int INITIAL_BIKES = ;
     private static final int GROWTH_FACTOR = 2;
 
     private Station [] stations;
-    private int count;
-    private Station [] stations;
-    private int count;
-    private Station [] stations;
-    private int count;
+    private int stationCount;
+    private Bike [] bikes;
+    private int bikeCount;
+    private User [] users;
+    private int userCount;
 
 
-    //O sistema é criado inicialmente sem estações
+    //O sistema é criado inicialmente sem estações, utilizadores ou biciletas
     public Gira() {
         stations = new Station[INITIAL_STATIONS];
         stationCount = 0;
+        stations = new Station[INITIAL_BIKES];
+        bikeCount = 0;
+        stations = new Station[INITIAL_USERS];
+        userCount = 0;
 
     }
 
@@ -27,6 +33,8 @@ public class Gira {
         return -1;
     }
 
+    
+    //Adiciona uma nova estação ao sistema
     public void addStation(Station station){
         if(stationCount == stations.length){
             Station[] bigger = new Station[stations.length * GROWTH_FACTOR];
