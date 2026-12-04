@@ -47,5 +47,10 @@ public class Gira {
         stationCount ++;
     }
 
+    //
+    public void addBike(String bike, int stationIdx) {
+        
+    }
+
     
 }
