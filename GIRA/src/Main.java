@@ -96,6 +96,11 @@ public class Main {
         System.out.println(EXIT_MSG);
     }
 
+    //Converter para cêntimos
+    private static String convertCents(int cents) {
+    }
+
+
     public static void main (String[] args){
         Scanner in = new Scanner(System.in);
         Gira gira = new Gira();
